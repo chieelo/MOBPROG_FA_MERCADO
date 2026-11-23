@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:io';
-
 import 'package:fa5_creativity_app/config/app_config.dart';
 import 'package:http/http.dart' as http;
-
 import '../models/entertainment.dart';
 
 class EntertainmentService {
@@ -16,85 +13,58 @@ class EntertainmentService {
 
   Future<Entertainment> getRecommendation(String category) async {
     if (_accessToken.isEmpty) {
-      throw Exception(
-        'TMDb API token is not configured. Run with the access token.',
-      );
+      throw Exception('TMDb API token is not configured. Run with the access token.');
     }
 
-    try {
-      final type = _random.nextBool() ? 'movie' : 'tv';
-      final genres = _getGenres(category, type);
+    final type = _random.nextBool() ? 'movie' : 'tv';
 
-      final uri = Uri.parse(
-        '${AppConfig.tmdbBaseUrl}/discover/$type',
-      ).replace(
-        queryParameters: {
-          'language': 'en-US',
-          'sort_by': 'popularity.desc',
-          'vote_count.gte': '20',
-          'with_genres': genres,
-          'page': '1',
-        },
-      );
+    final genres = _getGenres(category, type);
 
-      final response = await http.get(
-        uri,
-        headers: {
-          'Authorization': 'Bearer $_accessToken',
-          'accept': 'application/json',
-        },
-      ).timeout(const Duration(seconds: 20));
+    final uri = Uri.parse(
+      '${AppConfig.tmdbBaseUrl}/discover/$type',
+    ).replace(
+      queryParameters: {
+        'language': 'en-US',
+        'sort_by': 'popularity.desc',
+        'vote_count.gte': '20',
+        'with_genres': genres,
+        'page': '1',
+      },
+    );
 
-      if (response.statusCode != 200) {
-        throw Exception(
-          'Unable to get what the universe wants to tell you.',
-        );
-      }
+    final response = await http.get(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $_accessToken',
+        'accept': 'application/json',
+      },
+    ).timeout(const Duration(seconds: 20));
 
-      final data = jsonDecode(response.body);
-      final results = data['results'] as List;
-
-      final availableResults = results
-          .whereType<Map<String, dynamic>>()
-          .where((item) => item['poster_path'] != null)
-          .toList();
-
-      if (availableResults.isEmpty) {
-        throw Exception(
-          'The universe is in a spiral. Try again.',
-        );
-      }
-
-      final selected = availableResults[
-        _random.nextInt(availableResults.length)
-      ];
-
-      return Entertainment.fromJson(selected, type);
-
-    } on SocketException {
-      throw Exception(
-        'No internet connection. Please check your connection and try again.',
-      );
-
-    } on http.ClientException {
-      throw Exception(
-        'Unable to connect to the server. Please try again.',
-      );
-
-    } on FormatException {
-      throw Exception(
-        'Something went wrong while finding your fate.',
-      );
-
-    } on Exception catch (e) {
-      if (e.toString().contains('TimeoutException')) {
-        throw Exception(
-          'The request took too long. Please check your internet connection and try again.',
-        );
-      }
-
-      rethrow;
+    if (response.statusCode != 200) {
+      throw Exception('Unable to get what the universe wants to tell you.');
     }
+
+    final data = jsonDecode(response.body);
+    final results = data['results'] as List;
+
+    if (results.isEmpty) {
+      throw Exception('The universe is in a spiral. Try again.');
+    }
+
+    final availableResults = results
+        .whereType<Map<String, dynamic>>()
+        .where((item) => item['poster_path'] != null)
+        .toList();
+
+    if (availableResults.isEmpty) {
+      throw Exception('The universe is in a spiral. Try again.');
+    }
+
+    final selected = availableResults[
+      _random.nextInt(availableResults.length)
+    ];
+
+    return Entertainment.fromJson(selected, type);
   }
 
   String _getGenres(String category, String type) {
@@ -115,4 +85,5 @@ class EntertainmentService {
         return type == 'movie' ? '12,18' : '18';
     }
   }
+
 }
