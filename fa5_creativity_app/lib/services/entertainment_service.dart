@@ -13,7 +13,7 @@ class EntertainmentService {
 
   Future<Entertainment> getRecommendation(String category) async {
     if (_accessToken.isEmpty) {
-      throw Exception('TMDb API token is not configured.');
+      throw Exception('TMDb API token is not configured. Run with the access token.');
     }
 
     final type = _random.nextBool() ? 'movie' : 'tv';
@@ -41,14 +41,14 @@ class EntertainmentService {
     ).timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200) {
-      throw Exception('Unable to get entertainment recommendations.');
+      throw Exception('Unable to get what the universe wants to tell you.');
     }
 
     final data = jsonDecode(response.body);
     final results = data['results'] as List;
 
     if (results.isEmpty) {
-      throw Exception('No recommendations found. Try again.');
+      throw Exception('The universe is in a spiral. Try again.');
     }
 
     final availableResults = results
@@ -57,7 +57,7 @@ class EntertainmentService {
         .toList();
 
     if (availableResults.isEmpty) {
-      throw Exception('No recommendations found. Try again.');
+      throw Exception('The universe is in a spiral. Try again.');
     }
 
     final selected = availableResults[

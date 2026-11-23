@@ -11,14 +11,14 @@ class MemeService {
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {
-        throw Exception('Unable to load memes.');
+        throw Exception('Unable to get what the universe wants to tell you.');
       }
 
       final data = jsonDecode(response.body);
 
       if (data is! Map<String, dynamic> ||
           data['success'] != true) {
-        throw Exception('The meme service returned an error.');
+        throw Exception('The universe returned an error.');
       }
 
       final List memes = data['data']['memes'];
