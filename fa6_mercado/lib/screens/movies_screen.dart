@@ -35,7 +35,6 @@ class _ListScreenState extends State<ListScreen> {
   void initState() {
     super.initState();
 
-    // Load movies from Movie data
     _movies = Movie.movies.toList();
   }
 
